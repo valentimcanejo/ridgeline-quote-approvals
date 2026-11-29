@@ -70,6 +70,11 @@ describe("priceDraft", () => {
     expect(r.listTotal).toBe(20);
   });
 
+  it("computes an exact 15% without float drift (would otherwise cross the threshold)", () => {
+    const r = priceDraft(makeDraft({ proposedDiscountPct: 15 }), fakeData([product("P1", 100)]), TODAY);
+    expect(r.effectiveDiscountPct).toBe(15);
+  });
+
   it("rounds the net total once, half up, in cents", () => {
     // 3 x 0.35 = 1.05; 5% off = 0.9975 -> 1.00
     const r = priceDraft(

@@ -81,7 +81,8 @@ export function priceDraft(draft: DraftQuote, data: PricingData, today: string, 
   });
 
   const netCents = Math.round((pricedCents * (100 - draft.proposedDiscountPct)) / 100);
-  const effectiveDiscountPct = listCents === 0 ? 0 : (1 - netCents / listCents) * 100;
+  // Integer numerator: (1 - 85/100) * 100 would give 15.000000000000002 and misroute an exact 15%.
+  const effectiveDiscountPct = listCents === 0 ? 0 : ((listCents - netCents) * 100) / listCents;
 
   return {
     lines,
