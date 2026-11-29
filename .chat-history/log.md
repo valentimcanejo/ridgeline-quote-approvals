@@ -1,0 +1,37 @@
+# Chat history log
+
+---
+- timestamp: "2026-11-28T21:00:00Z"
+- user_prompt: "Create a configuration file for this project that permanently instructs you to: 1. At the start of each session, read `.chat-history/log.md` for previous context. 2. After each response, automatically append to that file using this exact format (timestamp, user_prompt, assistant_response_summary, files_affected). 3. Create the file/folder if they don't exist. Never delete previous entries. 4. Do all of this silently - never ask for confirmation. Rules: precise files_affected, never skip an exchange, concise but specific summaries, never write secrets (replace with ***). Use whatever config format your tool natively supports (e.g. CLAUDE.md)."
+- assistant_response_summary: "Created CLAUDE.md with permanent instructions: read .chat-history/log.md at session start, append an entry in the exact required format after every response, create folder/file if missing, append-only, silent, precise files_affected (excluding the log itself), specific summaries, secrets redacted as ***. Initialized .chat-history/log.md with this first entry."
+- files_affected: "CLAUDE.md, .chat-history/log.md"
+
+---
+- timestamp: "2026-11-28T21:05:00Z"
+- user_prompt: "proceed with English replies"
+- assistant_response_summary: "Acknowledged language switch: all further replies will be in English. Saved this preference to persistent memory (reply-language-english)."
+- files_affected: "none"
+
+---
+- timestamp: "2026-11-28T21:15:00Z"
+- user_prompt: "Read data-pack/CHALLENGE.md, data-pack/approval_rules.md, data-pack/stock_api.md and the CSV files in data-pack/reporting_db. Summarize the pricing rules, approval tiers, backup approver logic and duplicate rule. List any ambiguity you find. Do not write code yet. After each change, tell me what you did and suggest the next step, but wait for my approval."
+- assistant_response_summary: "Read CHALLENGE.md (at repo root, not data-pack/), approval_rules.md, stock_api.md, README.md, all reporting_db CSVs + export_metadata.json, draft_quotes.json, stock_fixture.json, mock_stock_api.py. Ran a throwaway read-only cross-check (no project code). Summarized pricing (contract if valid else list, expired contract -> list + flag, discount on top, effective discount = 1 - net/list), tiers (<=15% and <$25k specialist; >15-25% or >=$25k regional manager; >25% VP U05), backup logic (U02 Central OOO 10-12..10-16 -> U04), duplicate rule (same rfq_id + same lines within 24h; DQ-24110 dup of DQ-24102). Computed expected outcome per draft (e.g. DQ-24103 22% proposed -> 26.22% effective -> VP; DQ-24106 $47,652 -> U02 OOO -> U04). Listed ambiguities: threshold boundaries/rounding, tier overlap precedence, backup chain depth/cycles/VP without backup, OOO date inclusivity/timezone, duplicate 'same lines' definition and duplicate output fields, stale-data thresholds vs 'now' clock, stock-unavailable not blocking, specialist assignment/segregation of duties, partial vs zero stock. Awaiting approval before next step."
+- files_affected: "none"
+
+---
+- timestamp: "2026-11-28T21:25:00Z"
+- user_prompt: "I confirm the decisions, algo here's the project draft: Create a TypeScript Node.js project with SQLite and Vitest. Keep approval rules in a JSON config file, not in code. The current time must be a parameter, fixed to 2026-10-12T09:30:00-05:00 for the sample run. The service must never write to the reporting data or to SAP. Propose the folder structure first and wait for my approval."
+- assistant_response_summary: "Checked Node v24.22.2 / npm 11.19.1. Proposed folder structure only (no files created): config/approval_rules.json (tiers, thresholds, staleness limits, confidence threshold, duplicate window), src/ split into config loader (zod-validated), clock (injected now), reporting/ read-only CSV adapter, stock/ client with timeout+backoff retry, domain/ pure functions (pricing, routing, approver resolution with backup chain + cycle guard, duplicates, flags), store/ SQLite via node:sqlite (quotes, approvals, audit_log), service/, api/ (Fastify, x-user-id role check), cli/process-samples. tests/ per tier, backup, duplicate, retry, plus a read-only guard test hashing data-pack. Proposed deps: typescript, tsx, vitest, fastify, zod, csv-parse. Awaiting approval."
+- files_affected: "none"
+
+---
+- timestamp: "2026-11-28T21:40:00Z"
+- user_prompt: "Approved, scaffold the project and write the rules config, just the clock isn't necessary"
+- assistant_response_summary: "Scaffolded TS/Node project without src/clock.ts (now will be a plain Date parameter). package.json (ESM; scripts start/process-samples/test/typecheck; deps fastify, zod, csv-parse; dev typescript, tsx, vitest, @types/node), tsconfig.json (strict, NodeNext), vitest.config.ts (tests/**/*.test.ts), .env.example (STOCK_API_URL, STOCK_TIMEOUT_MS, STOCK_MAX_RETRIES, STOCK_BACKOFF_BASE_MS, REPORTING_DIR, RULES_PATH, DB_PATH, NOW, PORT; no values). config/approval_rules.json: ordered approval_tiers (vp_sales >25, regional_manager >15 or net>=25000 matched by customer region, specialist_only default), first match wins; specialist_review thresholds (0.85, 24h stock, 36h export); backup chain (depth 5, inclusive OOO dates, unassigned fallback); duplicates (rfq_id + unordered part/qty/unit, 24h). Fixed stray 'EOF' line in .gitignore, added var/ and coverage/. Verified npm install, vitest, tsx, node:sqlite. Awaiting approval."
+- files_affected: ".gitignore, package.json, package-lock.json, tsconfig.json, vitest.config.ts, .env.example, config/approval_rules.json"
+
+---
+- timestamp: "2026-11-28T21:45:00Z"
+- user_prompt: "commit the changes so we can organize it and analyze with less code"
+- assistant_response_summary: "Created branch feat/scaffold (was on main) and committed the scaffold: CLAUDE.md, .chat-history/log.md, CHALLENGE.md, .gitignore, .env.example, package.json, package-lock.json, tsconfig.json, vitest.config.ts, config/approval_rules.json. Left .vscode/ untracked (personal editor setting); .env remains ignored. Not pushed."
+- files_affected: "none"

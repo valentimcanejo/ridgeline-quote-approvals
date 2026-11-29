@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "description": "Ridgeline quote approval policy, encoded from data-pack/approval_rules.md. Edit this file to change policy; no code release needed.",
+  "timezone": "America/Chicago",
+
+  "pricing": {
+    "use_contract_price_when_valid": true,
+    "flag_expired_contract": true
+  },
+
+  "specialist_review": {
+    "min_extraction_confidence": 0.85,
+    "max_stock_age_hours": 24,
+    "max_reporting_export_age_hours": 36,
+    "flag_out_of_stock_all_warehouses": true,
+    "flag_not_found_in_stock_api": true,
+    "flag_stock_unavailable": true
+  },
+
+  "approval_tiers": [
+    {
+      "id": "vp_sales",
+      "description": "Effective discount over 25%",
+      "approver": { "role": "vp_sales" },
+      "when_any": [
+        { "metric": "effective_discount_pct", "op": ">", "value": 25 }
+      ]
+    },
+    {
+      "id": "regional_manager",
+      "description": "Effective discount over 15% up to 25%, or net total $25,000 or more",
+      "approver": { "role": "regional_manager", "match_customer_region": true },
+      "when_any": [
+        { "metric": "effective_discount_pct", "op": ">", "value": 15 },
+        { "metric": "net_total", "op": ">=", "value": 25000 }
+      ]
+    },
+    {
+      "id": "specialist_only",
+      "description": "Effective discount 15% or less and net total under $25,000",
+      "approver": null,
+      "when_any": []
+    }
+  ],
+  "tier_evaluation": "first_match_wins_in_listed_order; a tier with empty when_any is the default and must be last",
+
+  "backup": {
+    "follow_chain": true,
+    "max_chain_depth": 5,
+    "out_of_office_dates_inclusive": true,
+    "on_no_available_approver": "unassigned"
+  },
+
+  "duplicates": {
+    "window_hours": 24,
+    "match_on": ["rfq_id"],
+    "line_match_fields": ["part_number", "quantity", "unit"],
+    "line_order_matters": false
+  }
+}

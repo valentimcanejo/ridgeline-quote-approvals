@@ -1,0 +1,28 @@
+{
+  "name": "ridgeline-quote-approvals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prices draft quotes, checks stock and routes them for human approval. Read-only against the reporting DB; never writes to SAP.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "tsx src/api/server.ts",
+    "process-samples": "tsx src/cli/processSamples.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
