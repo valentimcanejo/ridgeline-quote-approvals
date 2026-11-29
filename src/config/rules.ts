@@ -43,6 +43,7 @@ export const RulesSchema = z
       flag_out_of_stock_all_warehouses: z.boolean(),
       flag_not_found_in_stock_api: z.boolean(),
       flag_stock_unavailable: z.boolean(),
+      flag_discontinued_product: z.boolean(),
     }),
     approval_tiers: z.array(Tier).min(1),
     tier_evaluation: z.string().optional(),
