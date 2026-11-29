@@ -35,3 +35,9 @@
 - user_prompt: "commit the changes so we can organize it and analyze with less code"
 - assistant_response_summary: "Created branch feat/scaffold (was on main) and committed the scaffold: CLAUDE.md, .chat-history/log.md, CHALLENGE.md, .gitignore, .env.example, package.json, package-lock.json, tsconfig.json, vitest.config.ts, config/approval_rules.json. Left .vscode/ untracked (personal editor setting); .env remains ignored. Not pushed."
 - files_affected: "none"
+
+---
+- timestamp: "2026-11-28T22:00:00Z"
+- user_prompt: "proceed"
+- assistant_response_summary: "Wrote read-only foundations. src/domain/types.ts: Product, Customer, ContractPrice, Approver, ExportMetadata, DraftQuote/DraftLine, StockReading, StockLookup (ok | unavailable), ReviewFlag, RoutingResult (snake_case output shape). src/config/rules.ts: zod RulesSchema with superRefine (unique tier ids, default tier must be last, valid IANA timezone), parseRules(), loadRules(), InvalidRulesError. src/reporting/reportingRepo.ts: ReportingRepository interface (getters only) + CsvReportingRepository.load(dir) using readFile + csv-parse, zod row validation failing loudly with file/row, duplicate-key check. tsc --noEmit clean; smoke run loaded rules + data pack, reversed tiers rejected; data-pack unchanged. Committed on feat/scaffold."
+- files_affected: "src/domain/types.ts, src/config/rules.ts, src/reporting/reportingRepo.ts"
