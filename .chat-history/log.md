@@ -77,3 +77,15 @@
 - user_prompt: "i'm already recordning from the beginning so let's start the tests from my part, algo, you can push the code, I'm going to show everything working with all scenarios"
 - assistant_response_summary: "Fast-forwarded main to feat/scaffold and pushed main and feat/scaffold to origin. Gave the user a step-by-step demo runbook for the recording (PowerShell: npm test; mock API; fresh var/; process-samples showing specialist-only, regional manager, VP, backup U02->U04, duplicate, flags and retry logs; stock API down run into var/; review API scenarios with curl.exe: 401, specialist-only approval, specialist-then-manager, 409 double approval, backup approver, flags acknowledgement 422, VP, rejection with reason, duplicate 409, PATCH 501 edit stub, audit trail)."
 - files_affected: "none"
+
+---
+- timestamp: "2026-11-29T00:25:00Z"
+- user_prompt: "what about the stub list? let's go with the acceptance criteria"
+- assistant_response_summary: "Gave the stub list for narration (x-user-id auth, CSV reporting snapshot, mock stock API, SQLite, edit PATCH 501, drafts from JSON file, no UI/notifications, unassigned without reassign, no circuit breaker/cache, rules file loaded at startup without version stored on quotes, sending to customer out of scope), each with why and the production version, and mapped every CHALLENGE.md acceptance criterion to evidence (files, tests, demo commands), noting the two that depend on the recording (plan at start, stubs explained) and the remaining submission steps (public repo, zip without .env). No code changes."
+- files_affected: "none"
+
+---
+- timestamp: "2026-11-29T01:10:00Z"
+- user_prompt: "done with the demo, push the log and build the zip"
+- assistant_response_summary: "Checked the working tree after the demo: outputs/routing_results.json was rewritten by the demo run but its content is identical to the committed version (same sha256 ignoring CR). Committed and pushed the final session log to origin/main. Built ridgeline-quote-approvals.zip next to the repo folder (C:/Users/valen/ridgeline-quote-approvals.zip) with git archive from the pushed commit, so it contains exactly the tracked files (README.md, .chat-history/log.md, outputs/routing_results.json, .env.example, src/, tests/, config/, data-pack/, package files, CLAUDE.md, CHALLENGE.md) and excludes .env, node_modules/, var/ and .vscode/. Verified the zip's contents."
+- files_affected: "ridgeline-quote-approvals.zip (outside the repo)"
