@@ -21,10 +21,21 @@ export interface StockClientOptions {
   maxRetries?: number;
   backoffBaseMs?: number;
   maxBackoffMs?: number;
+  /** Called before each retry wait, e.g. to log it. */
+  onRetry?: (info: RetryInfo) => void;
   /** Injected for tests. */
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
   random?: () => number;
+}
+
+export interface RetryInfo {
+  /** 1-based number of the retry about to happen. */
+  retry: number;
+  maxRetries: number;
+  delayMs: number;
+  reason: string;
+  partCount: number;
 }
 
 const MAX_BATCH = 50; // API limit for GET /v1/stock?part_numbers=
@@ -53,6 +64,7 @@ export class StockClient implements StockProvider {
     this.o = {
       timeoutMs: 2000,
       maxRetries: 3,
+      onRetry: () => {},
       backoffBaseMs: 250,
       maxBackoffMs: 4000,
       fetch: globalThis.fetch.bind(globalThis),
@@ -93,7 +105,9 @@ export class StockClient implements StockProvider {
         const e = err instanceof AttemptError ? err : new AttemptError(String(err), false);
         lastError = e.message;
         if (!e.retryable || attempt === this.o.maxRetries) return { ok: false, reason: lastError, attempts: attempt + 1 };
-        await this.o.sleep(this.delayMs(attempt, e.retryAfterMs));
+        const delayMs = this.delayMs(attempt, e.retryAfterMs);
+        this.o.onRetry({ retry: attempt + 1, maxRetries: this.o.maxRetries, delayMs, reason: e.message, partCount: batch.length });
+        await this.o.sleep(delayMs);
       }
     }
     return { ok: false, reason: lastError, attempts: this.o.maxRetries + 1 };

@@ -69,6 +69,14 @@ describe("StockClient", () => {
     expect(delays).toEqual([2000, 2000]); // backoff 100, 200 < retry_after 2s
   });
 
+  it("reports each retry through onRetry (for logging)", async () => {
+    const seen: string[] = [];
+    await client(await fakeApi(unavailable, ok), [], {
+      onRetry: (i) => seen.push(`${i.reason} retry ${i.retry}/${i.maxRetries} in ${i.delayMs}ms (${i.partCount} parts)`),
+    }).lookup(["RL1", "RL2"]);
+    expect(seen).toEqual(["HTTP 503 retry 1/3 in 2000ms (2 parts)"]);
+  });
+
   it("uses exponential backoff when the server gives no retry_after", async () => {
     const delays: number[] = [];
     const r = await client(await fakeApi(json(500, {}), json(502, {}), json(500, {}), ok), delays).lookup(["RL1"]);

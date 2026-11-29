@@ -3,17 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { processDrafts, type ProcessedDraft } from "../src/service/processDrafts.js";
 import type { StockProvider } from "../src/stock/stockClient.js";
 import type { StockLookup } from "../src/domain/types.js";
-import { fixtureStock, loadSampleDrafts, loadSampleRepo, loadTestRules, NOW } from "./helpers.js";
-
-/** Same answer as the mock API with failures turned off. */
-const fixtureProvider: StockProvider = {
-  async lookup(parts) {
-    const all = fixtureStock();
-    if (all.kind !== "ok") return all;
-    const readings = new Map([...all.readings].filter(([pn]) => parts.includes(pn)));
-    return { kind: "ok", readings, notFound: new Set(parts.filter((p) => !readings.has(p))) };
-  },
-};
+import { fixtureProvider, loadSampleDrafts, loadSampleRepo, loadTestRules, NOW } from "./helpers.js";
 
 const down: StockProvider = { lookup: async (): Promise<StockLookup> => ({ kind: "unavailable", reason: "HTTP 503", attempts: 4 }) };
 

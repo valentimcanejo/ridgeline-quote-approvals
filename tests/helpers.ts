@@ -3,6 +3,10 @@ import { parseRules, type Rules } from "../src/config/rules.js";
 import { parseDraftFile } from "../src/domain/drafts.js";
 import type { DraftQuote, StockLookup, StockReading } from "../src/domain/types.js";
 import { CsvReportingRepository } from "../src/reporting/reportingRepo.js";
+import { processDrafts } from "../src/service/processDrafts.js";
+import type { StockProvider } from "../src/stock/stockClient.js";
+import { openDb } from "../src/store/db.js";
+import { QuoteStore } from "../src/store/quoteStore.js";
 
 export const NOW = new Date("2026-10-12T09:30:00-05:00");
 export const TODAY = "2026-10-12";
@@ -36,6 +40,25 @@ export function fixtureStock(): StockLookup {
     readings.set(r.part_number, { partNumber: r.part_number, warehouses: r.warehouses, asOf: new Date(r.as_of) });
   }
   return { kind: "ok", readings, notFound: new Set() };
+}
+
+/** Same answers as the mock stock API with failures turned off. */
+export const fixtureProvider: StockProvider = {
+  async lookup(parts) {
+    const all = fixtureStock();
+    if (all.kind !== "ok") return all;
+    const readings = new Map([...all.readings].filter(([pn]) => parts.includes(pn)));
+    return { kind: "ok", readings, notFound: new Set(parts.filter((p) => !readings.has(p))) };
+  },
+};
+
+/** Sample drafts processed and ingested into an in-memory store, ready for review. */
+export async function seededStore() {
+  const repo = await loadSampleRepo();
+  const processed = await processDrafts(loadSampleDrafts(), { rules: loadTestRules(), reporting: repo, stock: fixtureProvider, now: NOW });
+  const store = new QuoteStore(openDb(":memory:"));
+  store.ingest(processed, "system:router", NOW);
+  return { repo, store, processed };
 }
 
 export function makeDraft(overrides: Partial<DraftQuote> = {}): DraftQuote {
